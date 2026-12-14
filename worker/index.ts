@@ -1,4 +1,5 @@
 import { CATEGORIES, LOCALES, categoryById, categoryByKey, type Locale } from '../src/lib/categories';
+import { checkCharts } from '../src/lib/charts';
 import { INDEXNOW_KEY, SITE_URL } from '../src/lib/site';
 import { sanitizeHtml, textLength } from './sanitize';
 
@@ -188,6 +189,8 @@ interface TranslationIn {
   content_html: string;
   /** undefined = no tocar los tags existentes; [] = quitarlos todos. */
   tags?: Tag[];
+  /** Avisos que no impiden guardar (p. ej. un gráfico que quedó como tabla común). */
+  warnings: string[];
 }
 
 const MAX_TAGS = 10;
@@ -251,12 +254,14 @@ async function parseTranslation(v: unknown, locale: Locale): Promise<Translation
   const title = str(o.title, `translations.${locale}.title`, 5, 200);
   const excerpt = str(o.excerpt ?? o.description_short, `translations.${locale}.excerpt`, 20, 320);
   const rawHtml = str(o.content_html ?? o.description, `translations.${locale}.content_html`, 1, 300_000);
-  const content_html = await sanitizeHtml(rawHtml);
+  const { html: content_html, warnings } = checkCharts(await sanitizeHtml(rawHtml), locale);
   if (textLength(content_html) < 50) throw new HttpError(422, `translations.${locale}.content_html quedó vacío o demasiado corto tras sanitizar`);
   const rawTags = o.tags ?? o.keywords;
   const tags = rawTags === undefined ? undefined : parseTags(rawTags, `translations.${locale}.tags`);
-  return { slug, title, excerpt, content_html, tags };
+  return { slug, title, excerpt, content_html, tags, warnings };
 }
+
+const warningsOf = (input: PostIn) => Object.values(input.translations ?? {}).flatMap((t) => t?.warnings ?? []);
 
 async function parsePostInput(body: Record<string, unknown>, partial: boolean): Promise<PostIn> {
   const out: PostIn = {};
@@ -413,7 +418,7 @@ async function createOrUpsertPost(req: Request, env: Env, ctx: ExecutionContext)
 
   const post = await getPostById(env, id);
   if (isVisible(post)) ctx.waitUntil(triggerRebuild(env, `post ${id} creado`));
-  return json({ created: true, post }, 201, NO_STORE);
+  return json({ created: true, post, warnings: warningsOf(input) }, 201, NO_STORE);
 }
 
 async function updatePostById(env: Env, ctx: ExecutionContext, id: number, input: PostIn, okStatus = 200) {
@@ -440,7 +445,7 @@ async function updatePostById(env: Env, ctx: ExecutionContext, id: number, input
 
   const after = await getPostById(env, id);
   if (isVisible(before) || isVisible(after)) ctx.waitUntil(triggerRebuild(env, `post ${id} actualizado`));
-  return json({ created: false, post: after }, okStatus, NO_STORE);
+  return json({ created: false, post: after, warnings: warningsOf(input) }, okStatus, NO_STORE);
 }
 
 async function patchPost(req: Request, env: Env, ctx: ExecutionContext, id: number) {

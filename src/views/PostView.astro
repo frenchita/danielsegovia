@@ -216,6 +216,42 @@ const hasCode = entry.html.includes('class="code-block"');
   .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
   .prose :global(th), .prose :global(td) { border: 1px solid var(--soft); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
   .prose :global(th) { background: var(--code-bg); font-weight: 650; }
+  /* Gráficos (src/lib/charts.ts): HTML y SVG generados en el build, sin JavaScript */
+  .prose :global(.chart) { --s0: var(--cat); --s1: #e8590c; --s2: #0f9d58; margin: 1.75rem 0; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--soft); border-top: 4px solid var(--cat); line-height: 1.35; }
+  .prose :global(.chart-line:has(.s1)) { --s0: #1756e1; }
+  .prose :global(.chart figcaption) { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.9rem; }
+  .prose :global(.bars th), .prose :global(.bars td) { border: 0; background: none; padding: 0.35rem 0; vertical-align: middle; }
+  .prose :global(.bars thead th) { font-size: 0.8rem; color: var(--muted); }
+  .prose :global(.bars tbody th) { font-weight: 400; width: 1%; min-width: 6.5rem; padding-right: 0.8rem; }
+  @media (min-width: 600px) { .prose :global(.bars tbody th) { width: 30%; } }
+  .prose :global(.bar-cell) { display: flex; align-items: center; gap: 0.5rem; }
+  .prose :global(.bar-track) { flex: 1; }
+  .prose :global(.bar) { display: block; height: 1.25rem; min-width: 2px; background: var(--s0); border-radius: 0 4px 4px 0; }
+  .prose :global(.bar-value) { font-weight: 700; white-space: nowrap; flex: none; text-align: right; }
+  .prose :global(.stats) { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 0; }
+  .prose :global(.stat) { display: flex; flex-direction: column; padding: 0.8rem 0.9rem; background: var(--cat-tint); }
+  .prose :global(.stat dt) { order: 1; font-weight: 700; font-size: 0.95rem; }
+  .prose :global(.stat dd) { margin: 0; }
+  .prose :global(.stat-value) { font-size: 1.9rem; font-weight: 700; line-height: 1.15; color: var(--cat-ink); overflow-wrap: anywhere; }
+  .prose :global(.stat-detail) { order: 2; font-size: 0.85rem; color: var(--muted); }
+  .prose :global(.legend) { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin: 0 0 1.2rem; padding: 0; font-size: 0.9rem; }
+  .prose :global(p.legend) { display: block; }
+  .prose :global(.legend li) { margin: 0; }
+  .prose :global(.key) { display: inline-block; width: 0.9rem; height: 3px; margin-right: 0.4rem; vertical-align: middle; background: var(--c); }
+  .prose :global(.chart .s0) { --c: var(--s0); }
+  .prose :global(.chart .s1) { --c: var(--s1); }
+  .prose :global(.chart .s2) { --c: var(--s2); }
+  .prose :global(.chart-plot) { font-size: 0.8rem; }
+  .prose :global(.plot) { position: relative; height: 13rem; margin: 0.5rem 0.6rem 2.2rem; }
+  .prose :global(.plot svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .prose :global(.grid line) { stroke: var(--soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .prose :global(polyline) { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .prose :global(.dot) { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--c); border: 2px solid #fff; }
+  .prose :global(.y) { position: absolute; right: 100%; margin-right: 0.8em; transform: translateY(-50%); white-space: nowrap; color: var(--muted); }
+  .prose :global(.x) { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.7rem; display: flex; justify-content: space-between; color: var(--muted); }
+  .prose :global(.x-mid) { position: absolute; left: 50%; transform: translateX(-50%); }
+  .prose :global(.chart-data summary) { cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--cat-ink); padding: 0.3rem 0; }
+  .prose :global(.chart-data .table-wrap) { margin: 0.5rem 0 0; }
   .prose :global(mark) { background: #fde68a; color: #111; }
 
   .related { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }

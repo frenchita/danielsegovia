@@ -11,7 +11,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   blockquote: ['cite'], q: ['cite'], cite: [],
   // class solo se acepta como "language-xxx" (lenguaje del bloque de código, ver abajo).
   code: ['class'], pre: ['class'], kbd: [], abbr: ['title'],
-  table: [], caption: [], thead: [], tbody: [], tfoot: [], tr: [],
+  // class solo se acepta como "chart-xxx" (tabla que el sitio muestra como gráfico, ver src/lib/charts.ts).
+  table: ['class'], caption: [], thead: [], tbody: [], tfoot: [], tr: [],
   th: ['colspan', 'rowspan', 'scope'], td: ['colspan', 'rowspan'],
   figure: [], figcaption: [],
   dl: [], dt: [], dd: [],
@@ -29,6 +30,7 @@ const DROP = new Set([
 ]);
 
 const SITE_HOST = 'danielsegovia.com';
+const CHART_CLASS_RE = /^chart-[a-z]{1,20}$/i;
 const LANG_CLASS_RE = /^language-[a-z0-9+#-]{1,20}$/i;
 
 function safeHref(raw: string): string | null {
@@ -91,6 +93,11 @@ export async function sanitizeHtml(input: string): Promise<string> {
           // Única clase permitida: el lenguaje del bloque, p. ej. "language-bash".
           const lang = (el.getAttribute('class') ?? '').split(/\s+/).find((c) => LANG_CLASS_RE.test(c));
           if (lang) el.setAttribute('class', lang.toLowerCase());
+          else el.removeAttribute('class');
+        }
+        if (tag === 'table') {
+          const chart = (el.getAttribute('class') ?? '').split(/\s+/).find((c) => CHART_CLASS_RE.test(c));
+          if (chart) el.setAttribute('class', chart.toLowerCase());
           else el.removeAttribute('class');
         }
         if (tag === 'blockquote' || tag === 'q') {

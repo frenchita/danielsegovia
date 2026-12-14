@@ -2,6 +2,7 @@
 // Se ejecuta una sola vez por build (memoizado) y todo lo demás se calcula en memoria.
 
 import { CATEGORIES, LOCALES, categoryByKey, type Category, type Locale } from './categories';
+import { renderTables } from './charts';
 import { STATIC_PATHS, prefix } from './i18n';
 import { PAGE_SIZE } from './site';
 
@@ -143,13 +144,11 @@ function decorateCode(html: string, locale: Locale): string {
   });
 }
 
-/** Tablas con scroll horizontal en mobile + anclas en los h2 para el índice + bloques de código. */
+/** Gráficos y tablas con scroll horizontal en mobile + anclas en los h2 para el índice + bloques de código. */
 function decorateHtml(html: string, locale: Locale): { html: string; toc: { id: string; text: string }[] } {
   const toc: { id: string; text: string }[] = [];
   const used = new Set<string>();
-  const out = html
-    .replace(/<table/g, '<div class="table-wrap"><table')
-    .replace(/<\/table>/g, '</table></div>')
+  const out = renderTables(html, locale)
     .replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (_m, attrs: string | undefined, inner: string) => {
       const text = decodeEntities(stripTags(inner)).replace(/\s+/g, ' ').trim();
       const existing = attrs?.match(/id="([^"]+)"/)?.[1];

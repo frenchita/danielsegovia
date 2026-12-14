@@ -13,6 +13,17 @@ const SITE = 'https://danielsegovia.com';
 const td = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-', emDelimiter: '*' });
 td.use(gfm);
 td.remove(['script', 'style', 'noscript', 'svg', 'picture', 'ins', 'button', 'form', 'iframe']);
+// Gráficos: se quita el dibujo y queda la tabla con los datos.
+td.addRule('chart-plot', { filter: (node) => node.nodeName === 'SUMMARY' || (node.nodeName === 'DIV' && node.classList.contains('chart-plot')), replacement: () => '' });
+td.addRule('chart-stat', {
+  filter: (node) => node.nodeName === 'DIV' && node.classList.contains('stat'),
+  replacement: (_c, node) => {
+    const text = (sel) => node.querySelector(sel)?.textContent.trim() ?? '';
+    const detail = text('.stat-detail');
+    return `\n- **${text('.stat-value')}** ${text('dt')}${detail ? `: ${detail}` : ''}`;
+  },
+});
+td.addRule('chart-title', { filter: 'figcaption', replacement: (c) => `\n\n**${c.trim()}**\n\n` });
 // Las imágenes del sitio son decorativas (foto, SVG de carrera): se dejan como texto alternativo.
 td.addRule('img', { filter: 'img', replacement: (_c, node) => (node.getAttribute('alt') ? `*${node.getAttribute('alt')}*` : '') });
 

@@ -104,6 +104,7 @@ Todo lo que no esté en esta lista se elimina al guardar.
 | Links | `<a href="https://...">` (solo http, https, mailto o rutas internas) |
 | Listas | `<ul>`, `<ol>`, `<li>`, `<dl>`, `<dt>`, `<dd>` |
 | Citas | `<blockquote>`, `<q>`, `<cite>` |
+| Gráficos (opcionales) | `<table class="chart-bar">`, `chart-line` o `chart-stats`. Formato y reglas en [graficos-n8n.md](graficos-n8n.md) |
 | Tablas | `<table>`, `<caption>`, `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` |
 | Código | `<code>`, `<pre>`, `<kbd>` |
 | Otros | `<abbr title="...">`, `<figure>`, `<figcaption>` |
@@ -129,7 +130,7 @@ Se eliminan: imágenes, scripts, estilos, iframes, formularios, comentarios y ca
 Reglas:
 
 1. **Siempre `<pre><code>`**, con el código dentro de `<code>`.
-2. **El lenguaje va en `class="language-xxx"`** del `<code>`. Es la única clase que se conserva. Sin clase, la caja dice "Código". Valores comunes: `bash`, `shell`, `powershell`, `cmd`, `javascript`, `typescript`, `json`, `html`, `css`, `sql`, `python`, `go`, `rust`, `java`, `csharp`, `php`, `yaml`, `dockerfile`, `nginx`, `graphql`, `diff`, `http`, `text`.
+2. **El lenguaje va en `class="language-xxx"`** del `<code>`. Sin clase, la caja dice "Código". Valores comunes: `bash`, `shell`, `powershell`, `cmd`, `javascript`, `typescript`, `json`, `html`, `css`, `sql`, `python`, `go`, `rust`, `java`, `csharp`, `php`, `yaml`, `dockerfile`, `nginx`, `graphql`, `diff`, `http`, `text`.
 3. **Escapá los caracteres HTML** dentro del código: `<` → `&lt;`, `>` → `&gt;`, `&` → `&amp;`. Las comillas pueden ir tal cual.
 4. **Los saltos de línea se respetan**: en el JSON van como `\n`.
 5. **No incluyas el prompt** (`$`, `>`, `PS C:\>`) para que lo que se copie funcione al pegarlo.
@@ -180,4 +181,5 @@ Para el modelo que escribe las notas:
 
 - Comandos, archivos, variables y funciones en `<code>`. Bloques de varias líneas en `<pre><code class="language-xxx">`.
 - Sin imágenes (por ahora no se muestran).
-- Sin HTML fuera de la lista permitida; no uses `style` ni `class` (salvo `language-xxx`).
+- Gráficos solo cuando haya datos reales que lo justifiquen; la mayoría de las notas no lleva ninguno.
+- Sin HTML fuera de la lista permitida; no uses `style` ni `class` (salvo `language-xxx` en código y `chart-xxx` en tablas).
