@@ -27,6 +27,9 @@ const related = await relatedEntries(entry);
 const jsonld = graph(blogPosting(entry, crumbs));
 const updated = entry.updatedAt.slice(0, 10) !== entry.publishedAt.slice(0, 10);
 const url = abs(entry.url);
+// La misma nota en el otro idioma (solo si existe la traducción).
+const other: Locale = locale === 'es' ? 'en' : 'es';
+const otherHref = entry.alternates[other];
 const share = [
   { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
   { name: 'X', href: `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(entry.title)}` },
@@ -64,6 +67,7 @@ const hasCode = entry.html.includes('class="code-block"');
           {updated && <><span aria-hidden="true">·</span><span>{ui.updatedOn} <time datetime={entry.updatedAt}>{formatDate(entry.updatedAt, locale)}</time></span></>}
           <span aria-hidden="true">·</span>
           <span>{entry.readingMinutes} {ui.minRead}</span>
+          {otherHref && <><span aria-hidden="true">·</span><a href={otherHref} hreflang={other} lang={other} rel="alternate" data-pagefind-ignore>{ui.otherLangLabel}</a></>}
         </p>
         <p class="lead">{entry.excerpt}</p>
       </header>
