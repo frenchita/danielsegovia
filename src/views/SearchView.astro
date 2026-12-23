@@ -30,8 +30,9 @@ const path = STATIC_PATHS.search[locale];
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline>
     (function () {
-      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
       var q = new URLSearchParams(location.search).get('q');
+      // Cursor en el campo al abrir; si ya viene una búsqueda (?q=) no, para no tapar los resultados con el teclado.
+      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false, autofocus: !q });
       if (q) ui.triggerSearch(q);
     })();
   </script>
