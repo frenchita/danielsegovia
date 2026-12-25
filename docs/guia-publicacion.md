@@ -76,6 +76,7 @@ Cualquier otro valor devuelve `422` con la lista de categorías válidas. Si una
 | `category` | sí | Uno de los valores de la tabla de arriba |
 | `publish_at` | no | ISO 8601 **con zona horaria** (`-03:00` o `Z`). Fecha futura = programada. Si se envía sin `status`, se asume `published` |
 | `status` | no | `published` o `draft`. Sin `status` ni `publish_at`, la nota queda como **borrador**. Con `published` y sin fecha, se publica en el momento |
+| `highlight` | no | `true` la muestra como **nota destacada** en el home; `false` la quita. Hay una sola a la vez: al destacar una nota ya publicada se desmarca la anterior. Una programada toma el lugar recién cuando se publica. Si no se envía, no cambia. Para una nota existente: `PATCH /api/posts/:id` con `{"highlight": true}` |
 | `translations.es` | sí | Versión en español |
 | `translations.en` | no | Versión en inglés, con la misma estructura |
 | `…slug` | sí | 3–120 caracteres, `a-z`, `0-9` y guiones, único por idioma. Reenviar el mismo slug en español actualiza la nota |

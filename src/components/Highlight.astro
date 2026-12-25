@@ -1,0 +1,83 @@
+---
+// Nota destacada del home (campo `highlight` de la API). Si no hay ninguna, no se muestra nada.
+import CategoryArt from './CategoryArt.astro';
+import { catStyle, type Locale } from '../lib/categories';
+import { getHighlights } from '../lib/content';
+import { t } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const ui = t(locale);
+const highlights = await getHighlights(locale);
+const MAX_TOPICS = 9;
+---
+
+{
+  highlights.map((e) => {
+    const topics = e.toc.length >= 3 ? e.toc.slice(0, MAX_TOPICS) : [];
+    return (
+      <article class:list={['highlight', { 'has-topics': topics.length > 0 }]} style={catStyle(e.category)}>
+        <svg class="wave" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 110C90 185 180 200 290 160S470 70 590 140 760 170 850 80 950 0 1000 0V200H0Z" fill="var(--cat-tint)" />
+        </svg>
+        <div class="main">
+          <h2><a href={e.url}>{e.title}</a></h2>
+          <p class="excerpt">{e.excerpt}</p>
+          <p class="info">
+            <span class="cat-name">{e.category[locale].name}</span>
+            <span>{e.readingMinutes} {ui.minRead}</span>
+          </p>
+        </div>
+        {topics.length > 0 && (
+          <div class="topics">
+            <p class="topics-title">{ui.highlightToc}</p>
+            <ul>{topics.map((h) => <li><a href={`${e.url}#${h.id}`}>{h.text}</a></li>)}</ul>
+          </div>
+        )}
+        <div class="picture"><CategoryArt category={e.category.key} /></div>
+      </article>
+    );
+  })
+}
+
+<style>
+  .highlight {
+    position: relative; isolation: isolate; overflow: hidden; margin-top: 2.5rem; padding: 1.25rem 1.1rem 1.4rem;
+    border: 1px solid var(--soft); border-top: 5px solid var(--cat); background: var(--card);
+    display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr);
+  }
+  .wave { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 7rem; opacity: 0.75; }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.2; margin: 0; }
+  h2::after { content: ''; display: block; width: 4.5rem; height: 5px; border-radius: 3px; background: var(--cat); margin-top: 0.9rem; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { color: var(--cat-ink); text-decoration: underline; }
+  .excerpt { color: var(--muted); margin: 0.9rem 0 1.1rem; }
+  .info { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin: 0; font-size: 0.9rem; }
+  .cat-name { background: var(--cat-ink); color: #fff; font-weight: 700; padding: 0.15rem 0.8rem; border-radius: 999px; }
+  .topics-title { font-weight: 700; margin: 0 0 0.5rem; }
+  .topics ul { list-style: none; margin: 0; padding: 0; font-size: 0.95rem; line-height: 1.35; }
+  .topics li { position: relative; padding: 0.22rem 0 0.22rem 1.8rem; }
+  .topics li::before {
+    content: ''; position: absolute; left: 0; top: 0.28rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--cat-ink);
+  }
+  .topics li::after {
+    content: ''; position: absolute; left: 0.4rem; top: 0.48rem; width: 0.3rem; height: 0.55rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(40deg);
+  }
+  .topics a { text-decoration: none; }
+  .topics a:hover { color: var(--cat-ink); text-decoration: underline; }
+  .picture { order: -1; }
+  .picture :global(.art) { display: block; height: 8.5rem; margin: 0 auto; }
+  @media (min-width: 700px) {
+    .wave { height: 45%; }
+    .highlight { grid-template-columns: minmax(0, 1fr) 190px; padding: 1.75rem; align-items: center; gap: 1.5rem 2rem; }
+    .picture { order: 0; }
+    .picture :global(.art) { width: 100%; height: auto; }
+    .topics { grid-row: 2; grid-column: 1 / -1; }
+  }
+  @media (min-width: 960px) {
+    .has-topics { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 215px; }
+    .topics { grid-row: auto; grid-column: auto; border-left: 1px solid var(--cat); padding-left: 1.75rem; }
+  }
+</style>

@@ -28,6 +28,7 @@ export interface ApiPost {
   id: number;
   category: string;
   status: 'published';
+  highlight?: boolean;
   published_at: string;
   updated_at: string;
   translations: Partial<Record<Locale, Translation>>;
@@ -201,6 +202,15 @@ export async function getEntries(locale: Locale): Promise<Entry[]> {
     .map((p) => toEntry(p, locale))
     .filter((e): e is Entry => e !== null)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id);
+}
+
+/** Cuántas notas destacadas muestra el home. */
+const MAX_HIGHLIGHTS = 1;
+
+/** Notas destacadas del home, de la más nueva a la más vieja. Solo las que existen en ese idioma. */
+export async function getHighlights(locale: Locale): Promise<Entry[]> {
+  const ids = new Set((await getPosts()).filter((p) => p.highlight).map((p) => p.id));
+  return (await getEntries(locale)).filter((e) => ids.has(e.id)).slice(0, MAX_HIGHLIGHTS);
 }
 
 export async function getEntriesByCategory(locale: Locale, cat: Category) {

@@ -84,6 +84,7 @@ Base: `https://danielsegovia.com/api`. Las escrituras requieren `Authorization: 
 |---|---|---|
 | `category` o `category_id` | sí | key (`seguridad`), slug en inglés (`security`) o id (1–6) |
 | `status` | no | `draft` (default) o `published` |
+| `highlight` | no | `true` la muestra como **nota destacada** en el home; `false` la quita. Hay una sola a la vez: al destacar una nota ya publicada se desmarca la anterior. Una programada toma el lugar recién cuando se publica. Si no se envía, no cambia. Para una nota existente: `PATCH /api/posts/:id` con `{"highlight": true}` |
 | `publish_at` | no | Fecha ISO 8601 **con zona horaria** (`-03:00` o `Z`); sin zona horaria se rechaza. Fecha futura = programada: la nota se ve después de esa hora (como mucho ~15 min de demora más el rebuild), pero en el sitio, el JSON-LD y el RSS figura la hora exacta de `publish_at`. Si se envía sin `status`, se asume `published`. Si se publica sin fecha, se usa la actual. `published_at` funciona como alias |
 | `translations.es` | sí | `en` es opcional |
 | `slug` | sí | `a-z`, `0-9` y guiones, 3–120 caracteres, único por idioma |
@@ -101,7 +102,7 @@ Respuestas: `201` creada · `200` actualizada (mismo slug `es`) · `401` sin tok
 
 ### Otros endpoints de escritura (con token)
 
-- `PATCH /api/posts/:id`: actualización parcial (`status`, `category`, `publish_at`, `translations`). `"translations": { "en": null }` borra la traducción en inglés.
+- `PATCH /api/posts/:id`: actualización parcial (`status`, `category`, `publish_at`, `highlight`, `translations`). `"translations": { "en": null }` borra la traducción en inglés.
 - `DELETE /api/posts/:id`
 - `GET /api/posts/:id`: nota completa, incluidos borradores.
 - `GET /api/admin/posts?status=draft`: listado con borradores.

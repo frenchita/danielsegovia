@@ -37,6 +37,8 @@ interface PostOut {
   category: string;
   category_id: number;
   status: Status;
+  /** Nota destacada del home. */
+  highlight: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -47,6 +49,7 @@ interface Row {
   id: number;
   category_id: number;
   status: Status;
+  highlight: number;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -116,6 +119,7 @@ function groupRows(rows: Row[]): PostOut[] {
         category: categoryById(r.category_id)?.key ?? 'unknown',
         category_id: r.category_id,
         status: r.status,
+        highlight: r.highlight === 1,
         published_at: r.published_at,
         created_at: r.created_at,
         updated_at: r.updated_at,
@@ -149,7 +153,7 @@ async function attachTags(env: Env, posts: PostOut[]): Promise<PostOut[]> {
 const loadPosts = (env: Env, rows: Row[]) => attachTags(env, groupRows(rows));
 
 const SELECT_FIELDS = (withContent: boolean) => `
-  p.id, p.category_id, p.status, p.published_at, p.created_at, p.updated_at,
+  p.id, p.category_id, p.status, p.highlight, p.published_at, p.created_at, p.updated_at,
   t.locale, t.slug, t.title, t.excerpt, ${withContent ? 't.content_html,' : ''} t.updated_at AS t_updated_at`;
 
 const VISIBLE = `p.status = 'published' AND p.published_at <= ?`;
@@ -233,6 +237,7 @@ function parseTags(v: unknown, field: string): Tag[] {
 interface PostIn {
   category_id?: number;
   status?: Status;
+  highlight?: boolean;
   published_at?: string | null;
   translations?: Partial<Record<Locale, TranslationIn | null>>;
 }
@@ -281,6 +286,11 @@ async function parsePostInput(body: Record<string, unknown>, partial: boolean): 
   if (body.status !== undefined) {
     if (body.status !== 'draft' && body.status !== 'published') throw new HttpError(422, 'status debe ser "draft" o "published"');
     out.status = body.status;
+  }
+
+  if (body.highlight !== undefined) {
+    if (typeof body.highlight !== 'boolean') throw new HttpError(422, 'highlight debe ser true o false');
+    out.highlight = body.highlight;
   }
 
   // `publish_at` es un alias de `published_at` (fecha en la que la nota se hace visible).
@@ -333,6 +343,16 @@ async function assertSlugsFree(env: Env, translations: PostIn['translations'], o
       throw new HttpError(409, `El slug "${t.slug}" (${locale}) ya lo usa la nota ${row.post_id}`, { post_id: row.post_id });
     }
   }
+}
+
+/**
+ * El home muestra una sola nota destacada: al destacar una visible se desmarcan las otras visibles.
+ * Las programadas conservan su marca y toman el lugar cuando se publican (el sitio usa la más nueva).
+ * Para admitir varias a la vez alcanza con quitar esto y subir MAX_HIGHLIGHTS en src/lib/content.ts.
+ */
+async function keepSingleHighlight(env: Env, post: PostOut | null) {
+  if (!post?.highlight || !isVisible(post)) return;
+  await env.DB.prepare(`UPDATE posts AS p SET highlight = 0 WHERE p.highlight = 1 AND p.id <> ? AND ${VISIBLE}`).bind(post.id, nowIso()).run();
 }
 
 function translationStatements(env: Env, postId: number, translations: PostIn['translations'], ts: string): D1PreparedStatement[] {
@@ -403,9 +423,9 @@ async function createOrUpsertPost(req: Request, env: Env, ctx: ExecutionContext)
   const publishedAt = input.published_at ?? (status === 'published' ? ts : null);
 
   const inserted = await env.DB.prepare(
-    `INSERT INTO posts (category_id, status, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?) RETURNING id`,
+    `INSERT INTO posts (category_id, status, highlight, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id`,
   )
-    .bind(input.category_id, status, publishedAt, ts, ts)
+    .bind(input.category_id, status, input.highlight ? 1 : 0, publishedAt, ts, ts)
     .first<{ id: number }>();
   const id = inserted!.id;
 
@@ -417,6 +437,7 @@ async function createOrUpsertPost(req: Request, env: Env, ctx: ExecutionContext)
   }
 
   const post = await getPostById(env, id);
+  if (input.highlight) await keepSingleHighlight(env, post);
   if (isVisible(post)) ctx.waitUntil(triggerRebuild(env, `post ${id} creado`));
   return json({ created: true, post, warnings: warningsOf(input) }, 201, NO_STORE);
 }
@@ -431,12 +452,16 @@ async function updatePostById(env: Env, ctx: ExecutionContext, id: number, input
   let publishedAt = input.published_at !== undefined ? input.published_at : before.published_at;
   if (status === 'published' && !publishedAt) publishedAt = ts;
 
+  // Destacar o quitar el destacado no es una edición: no cambia la fecha de actualización de la nota.
+  const onlyHighlight = Object.keys(input).every((k) => k === 'highlight');
+
   const stmts = [
-    env.DB.prepare(`UPDATE posts SET category_id = ?, status = ?, published_at = ?, updated_at = ? WHERE id = ?`).bind(
+    env.DB.prepare(`UPDATE posts SET category_id = ?, status = ?, highlight = ?, published_at = ?, updated_at = ? WHERE id = ?`).bind(
       input.category_id ?? before.category_id,
       status,
+      (input.highlight ?? before.highlight) ? 1 : 0,
       publishedAt,
-      ts,
+      onlyHighlight ? before.updated_at : ts,
       id,
     ),
     ...translationStatements(env, id, input.translations, ts),
@@ -444,6 +469,7 @@ async function updatePostById(env: Env, ctx: ExecutionContext, id: number, input
   await env.DB.batch(stmts);
 
   const after = await getPostById(env, id);
+  if (input.highlight) await keepSingleHighlight(env, after);
   if (isVisible(before) || isVisible(after)) ctx.waitUntil(triggerRebuild(env, `post ${id} actualizado`));
   return json({ created: false, post: after, warnings: warningsOf(input) }, okStatus, NO_STORE);
 }
