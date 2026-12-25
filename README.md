@@ -98,6 +98,8 @@ Respuestas: `201` creada · `200` actualizada (mismo slug `es`) · `401` sin tok
 
 **Gráficos:** `<table class="chart-bar | chart-line | chart-stats">` se dibuja en el build con HTML y SVG, sin JavaScript (`src/lib/charts.ts`). Si la tabla no es válida, queda como tabla común y la API lo informa en `warnings`. Formato en [docs/graficos-n8n.md](docs/graficos-n8n.md).
 
+**Iconos:** cada tag muestra el icono que le corresponde por nombre según `src/lib/icon-catalog.ts`, y las tecnologías forman una fila al comienzo de la nota. Se dibujan en el build, sin JavaScript. Para agregar uno: editar el catálogo y correr `node scripts/build-icons.mjs`, que regenera `src/lib/icon-paths.json`. `GET /api/icons` publica los nombres para n8n ([docs/iconos-n8n.md](docs/iconos-n8n.md)).
+
 **Bloques de código:** `<pre><code class="language-bash">…</code></pre>` se muestra en una caja con el lenguaje y un botón **Copiar** (se conserva la clase `language-xxx`). La guía completa de publicación y redacción, con un ejemplo de POST, está en [docs/guia-publicacion.md](docs/guia-publicacion.md).
 
 ### Otros endpoints de escritura (con token)

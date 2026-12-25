@@ -82,7 +82,7 @@ Cualquier otro valor devuelve `422` con la lista de categorías válidas. Si una
 | `…slug` | sí | 3–120 caracteres, `a-z`, `0-9` y guiones, único por idioma. Reenviar el mismo slug en español actualiza la nota |
 | `…title` | sí | 5–200 caracteres (ideal: 50–70) |
 | `…excerpt` | sí | 20–320 caracteres (ideal: 140–160). Es la meta description |
-| `…tags` | no | Hasta 10 (ideal: 2–5), de 2 a 40 caracteres. Array o texto separado por comas |
+| `…tags` | no | Hasta 10 (ideal: 2–5), de 2 a 40 caracteres. Array o texto separado por comas. Los que están en `GET /api/icons` se muestran con icono: ver [iconos-n8n.md](iconos-n8n.md) |
 | `…content_html` | sí | HTML con los tags permitidos (abajo). Mínimo ~50 caracteres de texto |
 
 ### Respuestas

@@ -1,5 +1,7 @@
 import { CATEGORIES, LOCALES, categoryById, categoryByKey, type Locale } from '../src/lib/categories';
 import { checkCharts } from '../src/lib/charts';
+import { ICON_CATALOG } from '../src/lib/icon-catalog';
+import { tagSlug } from '../src/lib/slug';
 import { INDEXNOW_KEY, SITE_URL } from '../src/lib/site';
 import { sanitizeHtml, textLength } from './sanitize';
 
@@ -199,20 +201,6 @@ interface TranslationIn {
 
 const MAX_TAGS = 10;
 const TAG_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-/** "Brechas de datos" → "brechas-de-datos", "C#" → "c-sharp", "C++" → "c-plus-plus". */
-function tagSlug(name: string): string {
-  return name
-    .replace(/\+/g, ' plus ')
-    .replace(/#/g, ' sharp ')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
-    .replace(/-+$/, '');
-}
 
 /** Acepta un array de strings o un string separado por comas. Deduplica por slug y conserva el orden. */
 function parseTags(v: unknown, field: string): Tag[] {
@@ -609,6 +597,12 @@ async function listTags(env: Env, url: URL) {
   return json({ locale, tags: results }, 200, PUBLIC_CACHE);
 }
 
+/** Nombres de tags con icono, para que quien redacta (n8n) use los mismos. */
+function listIcons() {
+  const names = (kind: string) => ICON_CATALOG.filter((e) => e.kind === kind);
+  return json({ technologies: names('tech').map((e) => e.es), topics: names('topic').map((e) => ({ es: e.es, en: e.en })) }, 200, PUBLIC_CACHE);
+}
+
 async function getTag(env: Env, url: URL, slug: string) {
   const locale = parseLocale(url.searchParams.get('locale'));
   const { page, perPage, offset } = parsePage(url, 50, 10);
@@ -728,6 +722,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (path === '/api/home' && m === 'GET') return getHome(env, url);
   if (path === '/api/categories' && m === 'GET') return listCategories();
   if ((match = path.match(/^\/api\/categories\/([a-z0-9-]+)$/)) && m === 'GET') return getCategory(env, url, match[1]);
+  if (path === '/api/icons' && m === 'GET') return listIcons();
   if (path === '/api/tags' && m === 'GET') return listTags(env, url);
   if ((match = path.match(/^\/api\/tags\/([a-z0-9-]+)$/)) && m === 'GET') return getTag(env, url, match[1]);
 

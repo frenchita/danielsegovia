@@ -1,5 +1,6 @@
 ---
 // Nota destacada del home (campo `highlight` de la API). Si no hay ninguna, no se muestra nada.
+import TechRow from './TechRow.astro';
 import CategoryArt from './CategoryArt.astro';
 import { catStyle, type Locale } from '../lib/categories';
 import { getHighlights } from '../lib/content';
@@ -25,6 +26,7 @@ const MAX_TOPICS = 9;
         <div class="main">
           <h2><a href={e.url}>{e.title}</a></h2>
           <p class="excerpt">{e.excerpt}</p>
+          <TechRow tags={e.tags} label={ui.technologies} />
           <p class="info">
             <span class="cat-name">{e.category[locale].name}</span>
             <span>{e.readingMinutes} {ui.minRead}</span>

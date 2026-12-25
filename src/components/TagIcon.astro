@@ -1,0 +1,32 @@
+---
+// Icono decorativo de un tag: siempre va al lado del nombre, por eso se oculta a los lectores de pantalla.
+import { iconFor } from '../lib/icons';
+
+interface Props {
+  slug: string;
+  size?: number;
+}
+const { slug, size = 18 } = Astro.props;
+const icon = iconFor(slug);
+---
+
+{
+  icon && (
+    <svg
+      class="tag-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      {...(icon.logo
+        ? { fill: icon.color ?? 'currentColor' }
+        : { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })}
+      set:html={icon.body}
+    />
+  )
+}
+
+<style>
+  .tag-icon { flex: none; }
+</style>

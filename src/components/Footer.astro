@@ -54,7 +54,7 @@ const cats = await Promise.all(
       </ul>
     </nav>
   </div>
-  <div class="container legal muted">© {year} Daniel Segovia. {ui.rights}</div>
+  <div class="container legal muted">© {year} Daniel Segovia. {ui.rights} <a href={`${STATIC_PATHS.privacy[locale]}#${locale === 'es' ? 'marcas' : 'trademarks'}`}>{ui.trademarks}</a></div>
 </footer>
 
 <style>

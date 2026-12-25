@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CategoryGrid from '../components/CategoryGrid.astro';
+import TechRow from '../components/TechRow.astro';
 import TagList from '../components/TagList.astro';
 import { catStyle, type Locale } from '../lib/categories';
 import { categoryHasPage, categoryUrl, relatedEntries, type Entry } from '../lib/content';
@@ -70,6 +71,7 @@ const hasCode = entry.html.includes('class="code-block"');
           {otherHref && <><span aria-hidden="true">·</span><a href={otherHref} hreflang={other} lang={other} rel="alternate" data-pagefind-ignore>{ui.otherLangLabel}</a></>}
         </p>
         <p class="lead">{entry.excerpt}</p>
+        <TechRow tags={entry.tags} label={ui.technologies} />
       </header>
       {
         showToc && (
@@ -124,7 +126,7 @@ const hasCode = entry.html.includes('class="code-block"');
         <aside class="aside" aria-labelledby="tags-title" data-pagefind-ignore>
           <div class="aside-inner">
             <h2 id="tags-title" class="aside-title">{ui.tags}</h2>
-            <TagList tags={entry.tags} relTag />
+            <TagList tags={entry.tags} relTag icons />
             <p class="all-tags"><a href={STATIC_PATHS.tags[locale]}>{ui.allTags} →</a></p>
           </div>
         </aside>

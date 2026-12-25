@@ -17,7 +17,7 @@ const crumbs: Crumb[] = [
   { name: ui.home, path: STATIC_PATHS.home[locale] },
   { name: ui.privacy, path },
 ];
-const UPDATED = '2026-11-22';
+const UPDATED = '2026-12-25';
 // Si se vuelve a activar AdSense, agregar una sección sobre sus cookies (ver historial de git).
 const jsonld = graph([
   { '@type': 'WebPage', '@id': `${abs(path)}#webpage`, url: abs(path), name: ui.privacyTitle, inLanguage: locale, isPartOf: { '@id': WEBSITE_ID }, dateModified: UPDATED },
@@ -33,6 +33,7 @@ const sections = {
     ['Analítica', 'Para medir visitas de forma agregada uso Cloudflare Web Analytics, que no usa cookies, no rastrea a las personas entre sitios y no recopila datos personales identificables. Cloudflare, como proveedor de infraestructura, procesa datos técnicos como la dirección IP para entregar el sitio y protegerlo de ataques.'],
     ['Publicidad y cookies', 'El sitio no muestra publicidad ni usa cookies propias o de terceros.'],
     ['Enlaces a otros sitios', 'Las notas enlazan a fuentes y sitios externos. Este sitio no controla sus prácticas de privacidad, así que te recomiendo revisar las políticas de cada uno.'],
+    ['Marcas', 'Los nombres y logos de productos y empresas aparecen solo para identificar de qué trata cada nota. Pertenecen a sus dueños y su uso no implica relación, patrocinio ni respaldo. Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries.'],
     ['Tus derechos', `Podés pedir acceso, rectificación o eliminación de cualquier dato que me hayas enviado por email escribiendo a ${mail}.`],
     ['Cambios', 'Esta política puede actualizarse si cambian los servicios que usa el sitio. La fecha de la última actualización figura al final de la página.'],
   ],
@@ -42,6 +43,7 @@ const sections = {
     ['Analytics', 'To measure aggregated traffic I use Cloudflare Web Analytics, which does not use cookies, does not track people across sites and does not collect personally identifiable data. Cloudflare, as the infrastructure provider, processes technical data such as IP addresses to deliver the site and protect it from attacks.'],
     ['Advertising and cookies', 'The site does not show ads and does not use first-party or third-party cookies.'],
     ['Links to other sites', 'Posts link to external sources and websites. This site does not control their privacy practices, so I recommend reviewing each site’s policy.'],
+    ['Trademarks', 'Product and company names and logos appear only to identify what each post is about. They belong to their owners, and their use does not imply any affiliation, sponsorship or endorsement. Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries.'],
     ['Your rights', `You can request access to, correction or deletion of any data you sent me by email by writing to ${mail}.`],
     ['Changes', 'This policy may be updated if the services used by the site change. The date of the last update is shown at the bottom of the page.'],
   ],
@@ -52,7 +54,7 @@ const sections = {
   <Breadcrumbs crumbs={crumbs} label={ui.breadcrumb} />
   <h1 class="page-title">{ui.privacyTitle.split(' | ')[0]}</h1>
   <div class="text">
-    {sections.map(([h, p]) => (<><h2>{h}</h2><p set:html={p} /></>))}
+    {sections.map(([h, p]) => (<><h2 id={h === 'Marcas' || h === 'Trademarks' ? h.toLowerCase() : undefined}>{h}</h2><p set:html={p} /></>))}
     <p class="muted">{locale === 'es' ? 'Última actualización' : 'Last updated'}: <time datetime={UPDATED}>{UPDATED}</time></p>
   </div>
 </Base>
